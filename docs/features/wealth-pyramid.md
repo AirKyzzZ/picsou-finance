@@ -169,8 +169,10 @@ the pyramid is how Picsou sorts the accounts. It holds three cards, and **each f
 once**: the score and, under it, the cushion in one column, the tiers beside them.
 
 - **Score.** The figure out of 100 and its bar. Its info icon says how it is computed, that it cannot
-  judge the targets themselves, and the points crypto takes off or a mortgage adds, when there are
-  some. Its two parts are not written out: they are what the other two cards show.
+  judge the targets themselves, and, only when it applies, what the other two cards cannot show: the
+  points crypto takes off or a mortgage adds, what an overfunded cushion counts for (its bar is full,
+  yet it scores under 100), and which half is missing when the score rests on the other alone. Its
+  two parts are not written out otherwise: they are what the other two cards show.
 - **Cushion.** Its amount, its bar, and one line under it: the share of the target it covers
   (« 50 % de la cible de 6 000 € »), that the target is reached, or the excess over it. The money on
   current accounts, which does not count, is behind the info icon.

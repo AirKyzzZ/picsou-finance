@@ -483,6 +483,9 @@
       "outOf": "sur 100",
       "cryptoPenalty": "Vos cryptos hors des dix plus grandes : −{{value}}.",
       "leverageBonus": "Votre bien acheté à crédit : +{{value}}.",
+      "cushionOverTarget": "Votre matelas dépasse sa cible : il compte pour {{value}} sur 100.",
+      "cushionNotCounted": "Vos dépenses mensuelles ne sont pas renseignées : le matelas n'est pas compté, la note ne repose que sur la répartition.",
+      "allocationNotCounted": "Rien n'est placé au-delà du matelas : la note ne repose que sur lui.",
       "notRated": "Non évalué"
     },
     "safetyNet": {
@@ -589,7 +592,8 @@
       "contributedTotal": "{{amount}} au total dans {{years}} ans",
       "rateHelp": "Rendement de référence : {{rate}} par an.",
       "rangeHelp": "Selon les marchés : de {{low}} à {{high}} par an.",
-      "baseHelp": "Le total part des {{base}} déjà placés : votre matelas de sécurité, vos actions et ETF et vos cryptos. L'immobilier, les prêts et les actifs alternatifs ne comptent pas."
+      "alreadyInvested": "{{amount}} déjà placés",
+      "baseHelp": "Ce qui est déjà placé compte votre matelas de sécurité, vos actions et ETF et vos cryptos. L'immobilier, les prêts et les actifs alternatifs n'en font pas partie."
     },
     "classification": {
       "title": "Classer ce titre",
@@ -727,7 +731,7 @@
       "afterTitle": "Patrimoine après le choc",
       "todayHelp": "Votre patrimoine net aujourd'hui : {{value}}.",
       "todayMark": "Aujourd'hui : {{value}}",
-      "rowBar": "{{label}} après le choc : {{value}}",
+      "rowBar": "{{label}} après le choc",
       "keptBar": "Part du patrimoine conservée",
       "recoveryIn": "Retour au niveau d'aujourd'hui en {{duration}}",
       "recoveryNever": "Pas de retour au niveau d'aujourd'hui d'ici {{years}} ans"

@@ -48,6 +48,11 @@ interface SliceItem {
   percent: number
 }
 
+/** Whatever has no name of its own: the backend's `other` slice, or the hairlines folded here. */
+function isRemainder(item: SliceItem): boolean {
+  return item.key === null || item.key === 'other'
+}
+
 /** Merges hairline slices into an explicit `other` slice so its row and drill-down stay aligned. */
 function mergeOtherSlice(
   base: DiversificationSlice,
@@ -129,8 +134,6 @@ function UnclassifiedButton({
  */
 function SliceRow({ item }: { item: SliceItem }) {
   const width = Math.min(100, Math.max(0, item.percent))
-  // The remainder is grey: it holds whatever has no name of its own.
-  const isRemainder = item.key === null || item.key === 'other'
   return (
     <>
       <span className="flex items-baseline justify-between gap-3">
@@ -141,7 +144,8 @@ function SliceRow({ item }: { item: SliceItem }) {
         <span
           className={cn(
             'block h-full min-w-1 rounded-full',
-            isRemainder ? 'bg-muted-foreground' : 'bg-[var(--color-accent)]',
+            // Grey for the remainder, which names nothing.
+            isRemainder(item) ? 'bg-muted-foreground' : 'bg-[var(--color-accent)]',
           )}
           style={{ width: `${width}%` }}
         />
@@ -180,7 +184,7 @@ function AxisCard({
   const hairlines = breakdown.slices.filter((s) => s.percent < MIN_VISIBLE_PERCENT)
   const remainder = hairlines.reduce((acc, s) => acc + s.percent, 0)
 
-  // Ranked by the backend, largest first.
+  // Ranked by the backend, largest first but for the remainder, always last.
   const items: SliceItem[] = visible.map((slice) => ({
     key: slice.label,
     label: translateInsightLabel(t, labelNs, slice.label, language),
@@ -202,7 +206,14 @@ function AxisCard({
   }
   // Never a button that hides a single row: it would take the place of the row itself.
   const isLong = items.length > MAX_SLICES_SHOWN + 1
-  const shown = isLong && !showsAll ? items.slice(0, MAX_SLICES_SHOWN) : items
+  // The remainder comes last whatever its size. When it is one of the five largest it keeps its
+  // place at the end of the short list, or the button would hide the slice that weighs most.
+  const last = items[items.length - 1]
+  const keepsRemainder = isLong && isRemainder(last) && last.percent > items[MAX_SLICES_SHOWN - 1].percent
+  const largest = keepsRemainder
+    ? [...items.slice(0, MAX_SLICES_SHOWN - 1), last]
+    : items.slice(0, MAX_SLICES_SHOWN)
+  const shown = isLong && !showsAll ? largest : items
 
   const rawOpenSlice = selected === null ? null : breakdown.slices.find((s) => s.label === selected)
   const openSlice =

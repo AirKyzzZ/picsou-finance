@@ -54,6 +54,7 @@ describe('PyramidSection', () => {
     render(<PyramidSection pyramid={pyramid()} />)
 
     expect(document.querySelector('[data-fact="score"]')).toHaveTextContent('100analysis.score.outOf')
+    expect(screen.getByRole('progressbar', { name: 'analysis.score.cardTitle' })).toHaveAttribute('aria-valuenow', '100')
     expect(screen.getByText(/^analysis\.safetyNet\.covered:6\D?000/)).toBeInTheDocument()
     for (const tier of ['REAL_ESTATE', 'EQUITY', 'CRYPTO', 'ALTERNATIVE']) {
       expect(screen.getByText(`analysis.tiers.${tier}`)).toBeInTheDocument()
@@ -73,6 +74,10 @@ describe('PyramidSection', () => {
     )
 
     expect(screen.getByText(/^analysis\.safetyNet\.short:25\D*,6\D?000/)).toBeInTheDocument()
+    const bar = screen.getByRole('progressbar', { name: 'analysis.safetyNet.cardTitle' })
+    expect(bar).toHaveAttribute('aria-valuenow', '25')
+    // Amber: a risk to watch.
+    expect(bar.querySelector('[data-variant="warning"]')).not.toBeNull()
     // The cushion's own score is that same 25: a second place for it was the page repeating itself.
     expect(container.textContent?.match(/25/g)).toHaveLength(1)
   })
@@ -233,5 +238,36 @@ describe('PyramidSection', () => {
     expect(
       screen.getByText(/howBody analysis\.score\.cryptoPenalty:1\D5 analysis\.score\.leverageBonus:4\D2/),
     ).toBeInTheDocument()
+  })
+
+  it('says behind the score what no other card shows: the points an overfunded cushion loses', () => {
+    // Every bar on the page is full or on its mark, yet the score is 84: the excess costs 16 points.
+    render(
+      <PyramidSection
+        pyramid={pyramid({
+          safetyNet: { valueEur: 60000, dailyCashEur: 0, targetEur: 6000, coverage: 10, excessEur: 54000, known: true, score: 60 },
+          score: { global: 84, allocation: 100, misplacedPercent: 0, cryptoPenalty: 0, leverageBonus: 0, cryptoTopTenShare: null, loanToValue: null },
+        })}
+      />,
+    )
+
+    expect(screen.getByText('analysis.balance.howBody analysis.score.cushionOverTarget:60')).toBeInTheDocument()
+  })
+
+  it('says behind the score which half of it is missing', () => {
+    const score = { misplacedPercent: 0, cryptoPenalty: 0, leverageBonus: 0, cryptoTopTenShare: null, loanToValue: null }
+    const { unmount } = render(
+      <PyramidSection
+        pyramid={pyramid({
+          safetyNet: { valueEur: 6000, dailyCashEur: 0, targetEur: null, coverage: null, excessEur: 0, known: false, score: null },
+          score: { ...score, global: 80, allocation: 80 },
+        })}
+      />,
+    )
+    expect(screen.getByText('analysis.balance.howBody analysis.score.cushionNotCounted')).toBeInTheDocument()
+    unmount()
+
+    render(<PyramidSection pyramid={pyramid({ score: { ...score, global: 100, allocation: null } })} />)
+    expect(screen.getByText('analysis.balance.howBody analysis.score.allocationNotCounted')).toBeInTheDocument()
   })
 })

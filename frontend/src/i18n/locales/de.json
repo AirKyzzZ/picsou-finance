@@ -473,6 +473,9 @@
       "outOf": "von 100",
       "cryptoPenalty": "Deine Kryptowährungen außerhalb der zehn größten: −{{value}}.",
       "leverageBonus": "Deine auf Kredit gekaufte Immobilie: +{{value}}.",
+      "cushionOverTarget": "Deine Sicherheitsrücklage liegt über ihrem Ziel: Sie zählt mit {{value}} von 100.",
+      "cushionNotCounted": "Deine monatlichen Ausgaben fehlen noch: Die Sicherheitsrücklage wird nicht gezählt, die Bewertung beruht nur auf der Aufteilung.",
+      "allocationNotCounted": "Außer der Sicherheitsrücklage ist nichts angelegt: Die Bewertung beruht nur auf ihr.",
       "notRated": "Nicht bewertet"
     },
     "safetyNet": {
@@ -579,7 +582,8 @@
       "contributedTotal": "{{amount}} insgesamt nach {{years}} Jahren",
       "rateHelp": "Referenzrendite: {{rate}} pro Jahr.",
       "rangeHelp": "Je nach Marktlage: {{low}} bis {{high}} pro Jahr.",
-      "baseHelp": "Die Summe beginnt bei den {{base}}, die schon angelegt sind: dein Notgroschen, deine Aktien und ETFs und deine Kryptowährungen. Immobilien, Kredite und alternative Anlagen zählen nicht dazu."
+      "alreadyInvested": "{{amount}} schon angelegt",
+      "baseHelp": "Schon angelegt sind dein Notgroschen, deine Aktien und ETFs und deine Kryptowährungen. Immobilien, Kredite und alternative Anlagen gehören nicht dazu."
     },
     "classification": {
       "title": "Wertpapier einordnen",
@@ -717,7 +721,7 @@
       "afterTitle": "Vermögen nach dem Schock",
       "todayHelp": "Dein Nettovermögen heute: {{value}}.",
       "todayMark": "Heute: {{value}}",
-      "rowBar": "{{label}} nach dem Schock: {{value}}",
+      "rowBar": "{{label}} nach dem Schock",
       "keptBar": "Verbleibender Teil deines Vermögens",
       "recoveryIn": "Wieder auf heutigem Stand in {{duration}}",
       "recoveryNever": "Nicht wieder auf heutigem Stand innerhalb von {{years}} Jahren"

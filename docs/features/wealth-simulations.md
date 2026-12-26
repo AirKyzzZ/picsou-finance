@@ -67,9 +67,11 @@ invested, not to the debts.
   in years and months.
 - **The detail beside it.** A segmented control switches between classes and accounts. Each row is
   drawn as a tier of the Balance tab: its amount after the shock over a bar, and, only when the
-  shock moves it, a mark at today's level and the change in whole euros. All bars share one scale.
-  A debt has no bar, and what the member does not hold has no row. The expenses paid without income
-  come last in both views, so each one reads down to the total.
+  shock moves it, a mark at today's level and the change in whole euros. All bars share one scale,
+  and carry shares of it rather than euros: Astryx copies a bar's values into its ARIA attributes,
+  where privacy mode could not mask them. A debt has no bar, so a home worth less than its loan
+  after the shock has today's amount written on its row. What the member does not hold has no row.
+  The expenses paid without income come last in both views, so each one reads down to the total.
 - **Goals in words.** Each savings goal says when it was due and when it would be, with an amber
   badge for the delay. A goal already at its target says so ("already reached, then reached
   again in …") instead of "still expected this month": `GoalImpact.reached` carries it. Without a

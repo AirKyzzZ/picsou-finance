@@ -473,6 +473,9 @@
       "outOf": "sobre 100",
       "cryptoPenalty": "Tus criptomonedas fuera de las diez mayores: −{{value}}.",
       "leverageBonus": "Tu inmueble comprado a crédito: +{{value}}.",
+      "cushionOverTarget": "Tu colchón supera su objetivo: cuenta {{value}} sobre 100.",
+      "cushionNotCounted": "Tus gastos mensuales no están indicados: el colchón no se cuenta, la nota se basa solo en el reparto.",
+      "allocationNotCounted": "No hay nada invertido más allá del colchón: la nota se basa solo en él.",
       "notRated": "Sin evaluar"
     },
     "safetyNet": {
@@ -579,7 +582,8 @@
       "contributedTotal": "{{amount}} en total en {{years}} años",
       "rateHelp": "Rentabilidad de referencia: {{rate}} al año.",
       "rangeHelp": "Según los mercados: del {{low}} al {{high}} al año.",
-      "baseHelp": "El total parte de los {{base}} ya invertidos: tu colchón de seguridad, tus acciones y ETF y tus criptomonedas. Los inmuebles, los préstamos y los activos alternativos no cuentan."
+      "alreadyInvested": "{{amount}} ya invertidos",
+      "baseHelp": "Lo ya invertido incluye tu colchón de seguridad, tus acciones y ETF y tus criptomonedas. Los inmuebles, los préstamos y los activos alternativos no forman parte."
     },
     "classification": {
       "title": "Clasificar este valor",
@@ -717,7 +721,7 @@
       "afterTitle": "Patrimonio tras el choque",
       "todayHelp": "Tu patrimonio neto hoy: {{value}}.",
       "todayMark": "Hoy: {{value}}",
-      "rowBar": "{{label}} tras el choque: {{value}}",
+      "rowBar": "{{label}} tras el choque",
       "keptBar": "Parte del patrimonio que conservas",
       "recoveryIn": "Vuelta al nivel de hoy en {{duration}}",
       "recoveryNever": "Sin volver al nivel de hoy en {{years}} años"

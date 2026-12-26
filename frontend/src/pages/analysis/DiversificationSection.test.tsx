@@ -119,6 +119,36 @@ describe('DiversificationSection', () => {
     expect(screen.queryByRole('button', { name: /showMore/ })).not.toBeInTheDocument()
   })
 
+  it('never hides the remainder behind the button when it is one of the five largest', () => {
+    // The API ranks the remainder last whatever its size.
+    const named = [15, 12, 10, 8, 6, 5, 4].map((percent, i) => ({
+      label: `sector${i + 1}`, percent, valueEur: percent * 100, contributorCount: 1, contributors: [],
+    }))
+    const other = { label: 'other', percent: 40, valueEur: 4000, contributorCount: 1, contributors: [] }
+    const { unmount } = render(
+      <DiversificationSection data={data({ sectors: { ...data().sectors, slices: [...named, other] } })} />,
+    )
+    const sectors = screen.getByRole('region', { name: 'analysis.diversification.sectors' })
+
+    const remainder = within(sectors).getByText('Others')
+    expect(remainder.closest('button')!.querySelector('.bg-muted-foreground')).toHaveStyle({ width: '40%' })
+    expect(within(sectors).getByText('sector4')).toBeInTheDocument()
+    expect(within(sectors).queryByText('sector5')).not.toBeInTheDocument()
+    fireEvent.click(within(sectors).getByRole('button', { name: 'analysis.diversification.showMore:3' }))
+    expect(within(sectors).getAllByRole('listitem').map((li) => li.textContent?.slice(0, 7))).toEqual([
+      'sector1', 'sector2', 'sector3', 'sector4', 'sector5', 'sector6', 'sector7', 'Others4',
+    ])
+    unmount()
+
+    // Smaller than the five above it, it waits with the others.
+    render(
+      <DiversificationSection
+        data={data({ sectors: { ...data().sectors, slices: [...named, { ...other, percent: 3 }] } })}
+      />,
+    )
+    expect(screen.queryByText('Others')).not.toBeInTheDocument()
+  })
+
   it('gives the amount each axis could not place, and lists the lines behind it', () => {
     render(
       <DiversificationSection

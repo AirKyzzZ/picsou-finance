@@ -89,4 +89,25 @@ test.describe('Analysis', () => {
     // Only FCPE-DEMO (NO_PROFILE) gets a Classify button; INCOMPLETE_COMPOSITION never does.
     await expect(dialog.getByRole('button', { name: /Classer/ })).toHaveCount(1)
   })
+
+  test('should keep the chart switch still while a custom rate is typed', async ({ page }) => {
+    // A large phone: the legend fits on one line until the custom rate adds a name to it.
+    await page.setViewportSize({ width: 430, height: 932 })
+    await page.goto('/analysis')
+    await page.getByRole('tab', { name: 'Projection' }).click()
+    const legend = page.getByRole('listitem').filter({ hasText: 'Votre rendement' })
+    const chart = page.getByRole('radiogroup', { name: 'Affichage' })
+    await expect(chart).toBeVisible()
+    // From the top of its card, so the page scrolling to the field does not count.
+    const offset = () =>
+      chart.evaluate((el) => {
+        const top = el.closest('.astryx-card')?.getBoundingClientRect().top
+        if (top == null) throw new Error('the switch is not in a card')
+        return Math.round(el.getBoundingClientRect().top - top)
+      })
+    const before = await offset()
+    await page.getByRole('textbox', { name: 'Tester un autre rendement' }).fill('5')
+    await expect(legend).toBeVisible()
+    expect(await offset()).toBe(before)
+  })
 })

@@ -13,8 +13,9 @@ const NOTABLE_GAP = 5
 
 /**
  * The score, shaped like the cushion card under it: a title, one figure, its bar. Its two parts are
- * not repeated here: they are what the other two cards show. The points that crypto and a mortgage
- * move are only said when there are some, behind the info icon.
+ * not repeated here: they are what the other two cards show. What those cards cannot show is behind
+ * the info icon, only when it applies: a half that is missing, the points an overfunded cushion
+ * loses under a full bar, and those that crypto and a mortgage move.
  *
  * Of the API's alerts, only the concentration has a line. An empty tier already reads 0 % on its
  * own row and an overfunded cushion says its excess, but nothing else on the page tells that one
@@ -22,10 +23,18 @@ const NOTABLE_GAP = 5
  */
 function ScoreCard({ pyramid }: { pyramid: WealthPyramid }) {
   const { t } = useTranslation()
-  const { score, alerts } = pyramid
+  const { safetyNet, score, alerts } = pyramid
   const concentration = alerts.find((alert) => alert.code === 'SINGLE_ASSET_CONCENTRATION')
   const help = [
     t('analysis.balance.howBody'),
+    // With one half missing, the backend scores on the other alone: "40 %, 60 %" is then not true.
+    score.global != null && !safetyNet.known && t('analysis.score.cushionNotCounted'),
+    score.global != null && score.allocation == null && t('analysis.score.allocationNotCounted'),
+    safetyNet.known &&
+      safetyNet.excessEur > 0 &&
+      safetyNet.score != null &&
+      safetyNet.score < 100 &&
+      t('analysis.score.cushionOverTarget', { value: safetyNet.score }),
     score.cryptoPenalty > 0 && t('analysis.score.cryptoPenalty', { value: formatDecimal(score.cryptoPenalty, 1) }),
     score.leverageBonus > 0 && t('analysis.score.leverageBonus', { value: formatDecimal(score.leverageBonus, 1) }),
   ]

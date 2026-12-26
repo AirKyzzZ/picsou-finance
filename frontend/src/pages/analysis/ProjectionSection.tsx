@@ -273,6 +273,11 @@ export function ProjectionSection() {
   } satisfies ChartConfig
 
   const customFinal = last?.custom
+  // In whole euros, as shown: a few cents would read "0 € already invested".
+  const hasBase = Math.round(data.baseValueEur) > 0
+  // Not `monthlyInflowEur > 0`: a plan that starts later pays nothing this month and still adds to
+  // the total.
+  const paysIn = last != null && Math.round(last.contributed - data.baseValueEur) > 0
   const yWidth = ticksWidth(yAxis.ticks, money.tick)
 
   // The assumptions behind the amount: always there, never in the way.
@@ -336,24 +341,30 @@ export function ProjectionSection() {
           <Card padding={5}>
             {/* The total starts from what is already invested, which is not the net worth of the
                 dashboard: the icon says what it counts. */}
-            <CardHeader
-              title={t('analysis.projection.contributed')}
-              help={t('analysis.projection.baseHelp', { base: whole(data.baseValueEur) })}
-            />
+            <CardHeader title={t('analysis.projection.contributed')} help={t('analysis.projection.baseHelp')} />
             <div className="flex flex-col gap-3">
               <div className="flex items-baseline gap-1.5" data-fact="monthly">
                 <Text type="display-3" weight="semibold" hasTabularNumbers>{whole(data.monthlyInflowEur)}</Text>
                 <Text color="secondary">{t('analysis.projection.perMonth')}</Text>
               </div>
-              {/* With nothing paid in each month, the total would only repeat the starting point:
-                  what to do about it takes its line. */}
-              {data.monthlyInflowEur <= 0
-                ? planNote
-                : last && (
-                  <Text type="supporting" color="secondary" hasTabularNumbers data-fact="contributed">
-                    {t('analysis.projection.contributedTotal', { amount: whole(last.contributed), years })}
-                  </Text>
-                )}
+              {/* In view, not behind the icon: 200 a month under a total of 148 000 would seem to be
+                  what the payments alone make. */}
+              {(hasBase || paysIn) && (
+                <div className="flex flex-col gap-1">
+                  {hasBase && (
+                    <Text type="supporting" color="secondary" hasTabularNumbers data-fact="base">
+                      {t('analysis.projection.alreadyInvested', { amount: whole(data.baseValueEur) })}
+                    </Text>
+                  )}
+                  {/* With nothing ever paid in, the total would only repeat the starting point. */}
+                  {paysIn && (
+                    <Text type="supporting" color="secondary" hasTabularNumbers data-fact="contributed">
+                      {t('analysis.projection.contributedTotal', { amount: whole(last.contributed), years })}
+                    </Text>
+                  )}
+                </div>
+              )}
+              {data.monthlyInflowEur <= 0 && planNote}
             </div>
           </Card>
         </div>
@@ -369,8 +380,8 @@ export function ProjectionSection() {
               {/* Named over the plot, as on the value charts: the curve, the range and the payments
                   are three kinds of mark, and colour alone would not tell them apart. The legend is
                   what wraps when a custom rate adds a name to it: the switch must not move while the
-                  member types. */}
-              <div className="flex flex-col items-start gap-x-4 gap-y-3 sm:flex-row sm:justify-between">
+                  member types, so on a phone it stands above the legend, not under it. */}
+              <div className="flex flex-col-reverse items-start gap-x-4 gap-y-3 sm:flex-row sm:justify-between">
                 {view === 'wealth' && legend}
                 <SegmentedControl
                   label={t('analysis.projection.viewLabel')}

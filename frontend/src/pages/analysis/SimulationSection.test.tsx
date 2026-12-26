@@ -62,6 +62,8 @@ const pyramid: WealthPyramid = {
       tier: 'EQUITY', valueEur: 100000, actualPercent: 100, targetPercent: 50, targetEur: 0, gapPercent: 0,
       accounts: [{ accountId: 2, name: 'PEA', color: '#000', valueEur: 100000 }],
     },
+    // The API sends every tier, the empty ones too.
+    { tier: 'CRYPTO', valueEur: 0, actualPercent: 0, targetPercent: 10, targetEur: 10000, gapPercent: -10, accounts: [] },
   ],
   score: { global: null, allocation: null, misplacedPercent: 0, cryptoPenalty: 0, leverageBonus: 0, cryptoTopTenShare: null, loanToValue: null },
   alerts: [],
@@ -107,6 +109,50 @@ describe('SimulationSection', () => {
     expect(within(rest).getByText(/10,000/)).toBeInTheDocument()
     expect(rest.querySelector(`.${NEGATIVE_AMOUNT_CLASS}`)).toBeNull()
     expect(within(rest).queryByRole('progressbar')).not.toBeInTheDocument()
+  })
+
+  it('draws the share of the net worth that is left', () => {
+    render(<SimulationSection pyramid={pyramid} />)
+
+    // 92 000 left of 112 000.
+    const kept = screen.getByRole('progressbar', { name: 'analysis.simulation.keptBar' })
+    expect(Number(kept.getAttribute('aria-valuenow'))).toBeCloseTo(82.14, 1)
+  })
+
+  it('draws every row on one scale, and gives no amount away in privacy mode', () => {
+    useAppStore.setState({ hideAmounts: true })
+    render(<SimulationSection pyramid={pyramid} />)
+
+    const bar = (name: string) => within(row(name)).getByRole('progressbar')
+    const share = (name: string) => Number(bar(name).getAttribute('aria-valuenow'))
+    // 12 000 in cash against 80 000 in equities: bars that compare.
+    expect(share('analysis.simulation.classes.EQUITY') / share('analysis.simulation.classes.CASH')).toBeCloseTo(80 / 12, 2)
+    // The bar's own attributes carry a share, never the euros the mode hides.
+    for (const name of ['EQUITY', 'CASH']) {
+      const el = bar(`analysis.simulation.classes.${name}`)
+      expect(el).toHaveAttribute('aria-valuemax', '100')
+      expect(el.getAttribute('aria-valuetext')).toContain(AMOUNT_MASK)
+    }
+  })
+
+  it("writes today's amount on a row the shock leaves without a mark", async () => {
+    // 200 000 of property and 190 000 still owed: down 15 %, the loan is worth more than the home.
+    const mortgaged: WealthPyramid = {
+      ...pyramid,
+      tiers: [
+        {
+          tier: 'REAL_ESTATE', valueEur: 10000, actualPercent: 100, targetPercent: 50, targetEur: 0, gapPercent: 0,
+          accounts: [{ accountId: 3, name: 'Main flat', color: '#000', valueEur: 10000, grossValueEur: 200000 }],
+        },
+      ],
+    }
+    render(<SimulationSection pyramid={mortgaged} />)
+    await choose('like2008')
+
+    const property = row('analysis.simulation.classes.REAL_ESTATE')
+    expect(within(property).queryByRole('progressbar')).not.toBeInTheDocument()
+    expect(within(property).getByText(/^analysis\.simulation\.todayMark:\D*10,000$/)).toBeInTheDocument()
+    expect(within(property).getByText(/30,000/)).toHaveClass(NEGATIVE_AMOUNT_CLASS)
   })
 
   it('leaves the rest out when the dashboard and the pyramid agree', () => {
@@ -221,6 +267,8 @@ describe('SimulationSection', () => {
     render(<SimulationSection pyramid={pyramid} />)
     await choose('incomeLoss')
 
+    // "6 months without income" is the whole shock already.
+    expect(fact('shock')).toBeNull()
     // The only row that moves: its amount is the loss, said once.
     expect(row('analysis.simulation.rows.incomeLoss').querySelectorAll(`.${NEGATIVE_AMOUNT_CLASS}`)).toHaveLength(1)
     expect(row('analysis.simulation.rows.incomeLoss').nextElementSibling).toBeNull()

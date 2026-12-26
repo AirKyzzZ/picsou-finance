@@ -203,7 +203,9 @@ One card for each axis, side by side, then the lines to classify. **Each figure 
   that opens the side panel (a sheet on a phone), with one tab per axis. An axis with nothing placed
   has no score: "0 out of 100" would grade holdings nobody has looked up yet.
 - **Slices.** The five largest, each a row with its share over a bar; the others wait behind « Voir
-  les 5 autres ». With six slices the sixth is shown: a button would only take its place. Each row
+  les 5 autres ». With six slices the sixth is shown: a button would only take its place. The API
+  ranks the remainder last whatever its size, so when it is one of the five largest it keeps the last
+  place of the short list instead of hiding behind the button. Each row
   opens the holdings behind it beneath itself.
 - **Lines to classify.** A card of its own, only when there are some. Each line is a row that opens
   Classify when pressed, with its amount in a column of its own and a chevron; a line whose fund

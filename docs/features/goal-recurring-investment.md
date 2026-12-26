@@ -337,11 +337,13 @@ Two cards stand beside the chart, and **each figure is said once**:
 - **« Dans 20 ans »**: what the invested savings would reach on the reference scenario, and under it
   the range from the lowest scenario to the highest. The reference's rate, the range's rates and the
   method are behind the info icon.
-- **« Vos versements »**: the amount paid in each month, and the total it makes at the horizon. The
-  total starts from what is already invested; the info icon gives that amount, what it counts and
-  what it leaves out (property, loans, alternatives), because the member compares it with the net
-  worth on the dashboard and finds a different figure. With nothing paid in, the total would only
-  repeat the starting point: the link to start or edit a plan takes its line.
+- **« Vos versements »**: the amount paid in each month, what is already invested, and the total the
+  two make at the horizon, one a line. The starting amount stays in view: under "200 € par mois"
+  alone, a total that includes it would read as what the payments make. The info icon says what it
+  counts and what it leaves out (property, loans, alternatives), because the member compares it with
+  the net worth on the dashboard and finds a different figure. A plan that starts later pays nothing
+  this month but is in the total, so the total shows with the plan's note. With nothing ever paid in,
+  the total would only repeat the starting point: the link to start or edit a plan takes its line.
 
 Until 2026-12-25 a full-width card opened the tab with a sentence and five rows over the chart.
 

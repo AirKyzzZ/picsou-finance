@@ -102,6 +102,9 @@ interface ImpactRow {
  * One class or account after the shock, as a tier of the Balance tab: its amount over a bar, today's
  * level marked on the same bar and the change under it. Only what moves carries a mark and a change;
  * the change alone takes a colour, through the same helper as every other gain or loss.
+ *
+ * The bar works in shares of the scale, not in euros: Astryx copies its values into `aria-valuenow`
+ * and `aria-valuemax`, where privacy mode could not mask them.
  */
 function ImpactItem({ row, scaleEur }: { row: ImpactRow; scaleEur: number }) {
   const { t } = useTranslation()
@@ -112,6 +115,11 @@ function ImpactItem({ row, scaleEur }: { row: ImpactRow; scaleEur: number }) {
   const isOnlyChange = row.beforeEur === 0
   // In whole euros, as shown: a change of a few cents would print as "−0 €".
   const change = isOnlyChange ? 0 : Math.round(row.afterEur - row.beforeEur)
+  const share = (v: number) => (v / scaleEur) * 100
+  // A debt has no bar: a length from zero can only draw what is owned.
+  const hasBar = row.afterEur >= 0
+  const hasMark = change !== 0 && hasBar && row.beforeEur > 0
+  const today = t('analysis.simulation.todayMark', { value: whole(row.beforeEur) })
 
   return (
     <li className="flex flex-col gap-2 border-b border-border py-3.5 first:pt-0 last:border-b-0 last:pb-0">
@@ -121,15 +129,19 @@ function ImpactItem({ row, scaleEur }: { row: ImpactRow; scaleEur: number }) {
           <span className={isOnlyChange ? signedAmountClass(row.afterEur) : undefined}>{whole(row.afterEur)}</span>
         </Text>
       </div>
-      {/* A debt has no bar: a length from zero can only draw what is owned. */}
-      {row.afterEur >= 0 && (
+      {hasBar && (
         <ProgressBar
-          label={t('analysis.simulation.rowBar', { label: row.label, value: whole(row.afterEur) })}
+          label={t('analysis.simulation.rowBar', { label: row.label })}
           isLabelHidden
-          value={row.afterEur}
-          max={scaleEur}
-          marks={change !== 0 && row.beforeEur > 0 ? [{ value: row.beforeEur, label: t('analysis.simulation.todayMark', { value: whole(row.beforeEur) }) }] : undefined}
+          value={share(row.afterEur)}
+          // Read out instead of the share, which is of an internal scale.
+          formatValueLabel={() => whole(row.afterEur)}
+          marks={hasMark ? [{ value: share(row.beforeEur), label: today }] : undefined}
         />
+      )}
+      {/* A home worth less than its loan after the shock: no bar left to mark, so it is written. */}
+      {change !== 0 && !hasMark && (
+        <Text type="supporting" color="secondary" hasTabularNumbers>{today}</Text>
       )}
       {change !== 0 && (
         <Text type="supporting" hasTabularNumbers>

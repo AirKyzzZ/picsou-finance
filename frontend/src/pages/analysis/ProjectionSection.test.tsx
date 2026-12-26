@@ -48,14 +48,19 @@ vi.mock('@/components/ui/chart', () => ({
 }))
 
 /** Two yearly points per scenario, each ending at its own value; contributions are shared. */
-function scenario(key: ProjectionScenario['key'], annualPercent: number, final: number): ProjectionScenario {
+function scenario(
+  key: ProjectionScenario['key'],
+  annualPercent: number,
+  final: number,
+  contributed = 168400,
+): ProjectionScenario {
   return {
     key,
     annualPercent,
     riskyDelta: 0,
     points: [
       { date: '2026-12-31', valueEur: 96400, contributedEur: 96400 },
-      { date: '2046-12-31', valueEur: final, contributedEur: 168400 },
+      { date: '2046-12-31', valueEur: final, contributedEur: contributed },
     ],
   }
 }
@@ -100,8 +105,18 @@ describe('ProjectionSection', () => {
     expect(fact('monthly')).toHaveTextContent(/^300\s\u20acanalysis\.projection\.perMonth$/)
     // Known amounts, not projected ones: they keep every euro.
     expect(fact('contributed')).toHaveTextContent(/^analysis\.projection\.contributedTotal:168\s400\s\u20ac,20$/)
-    // What the total starts from, and why it is not the net worth, is one tap away.
-    expect(behindInfoIcon(/^analysis\.projection\.baseHelp:96\s400\s\u20ac$/)).not.toBeNull()
+    // The total counts what is already invested: without it in view, 300 a month over twenty years
+    // would seem to make 168 400 rather than 72 000. What it leaves out is one tap away.
+    expect(fact('base')).toHaveTextContent(/^analysis\.projection\.alreadyInvested:96\s400\s\u20ac$/)
+    expect(behindInfoIcon('analysis.projection.baseHelp')).not.toBeNull()
+  })
+
+  it('leaves out the starting point when nothing is invested yet', () => {
+    useProjection.mockReturnValue({ data: projection({ baseValueEur: 0 }) })
+    renderProjection()
+
+    expect(fact('base')).toBeNull()
+    expect(fact('contributed')).not.toBeNull()
   })
 
   it('keeps the rates and the method behind the info icon, each said once', () => {
@@ -141,13 +156,16 @@ describe('ProjectionSection', () => {
   })
 
   it('still projects a portfolio with no recurring plan, and says so', () => {
-    useProjection.mockReturnValue({ data: projection({ monthlyInflowEur: 0 }) })
+    useProjection.mockReturnValue({
+      data: projection({ monthlyInflowEur: 0, scenarios: [scenario('REFERENCE', 6.4, 300000, 96400)] }),
+    })
     renderProjection()
 
     expect(screen.queryByText(/analysis\.projection\.nothingToProject/)).not.toBeInTheDocument()
     expect(fact('result')).not.toBeNull()
     expect(fact('monthly')).toHaveTextContent(/^0\s\u20ac/)
     // The total would only repeat the starting point: the way to start a plan takes its line.
+    expect(fact('base')).toHaveTextContent(/96\s400\s\u20ac$/)
     expect(fact('contributed')).toBeNull()
     expect(screen.getByRole('link', { name: 'analysis.projection.createRecurringLink' })).toHaveAttribute(
       'href',
@@ -332,6 +350,19 @@ describe('ProjectionSection', () => {
 
   // A plan whose end date has passed pays nothing, so the projection shows 0 \u20ac a month. Before,
   // it then offered to create a plan, and the member made a second one for the same money.
+  it('gives the total of a plan that has not started yet, and says when it does', () => {
+    // Nothing this month, but the backend already counts the plan from its start date.
+    useProjection.mockReturnValue({ data: projection({ monthlyInflowEur: 0 }) })
+    goalsData.mockReturnValue([
+      { id: 7, name: 'PEA', type: 'RECURRING_INVESTMENT', startDate: '2999-01-01', endDate: null },
+    ])
+    renderProjection()
+
+    expect(fact('monthly')).toHaveTextContent(/^0\s\u20ac/)
+    expect(fact('contributed')).toHaveTextContent(/contributedTotal:168\s400\s\u20ac,20$/)
+    expect(screen.getByText(/analysis\.projection\.planUpcoming:PEA/)).toBeInTheDocument()
+  })
+
   it('points at an ended plan instead of offering to create another one', () => {
     useProjection.mockReturnValue({
       data: projection({ monthlyInflowEur: 0, detectedMonthlyInflowEur: null }),

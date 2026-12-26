@@ -483,6 +483,9 @@
       "outOf": "out of 100",
       "cryptoPenalty": "Your crypto outside the ten largest: −{{value}}.",
       "leverageBonus": "Your property bought on credit: +{{value}}.",
+      "cushionOverTarget": "Your safety net is above its target: it counts for {{value}} out of 100.",
+      "cushionNotCounted": "Your monthly expenses are not set: the safety net is not counted, the score rests on the allocation alone.",
+      "allocationNotCounted": "Nothing is invested beyond the safety net: the score rests on it alone.",
       "notRated": "Not rated"
     },
     "safetyNet": {
@@ -589,7 +592,8 @@
       "contributedTotal": "{{amount}} in total after {{years}} years",
       "rateHelp": "Reference return: {{rate}} a year.",
       "rangeHelp": "Depending on the markets: {{low}} to {{high}} a year.",
-      "baseHelp": "The total starts from the {{base}} already invested: your emergency fund, your stocks and ETFs and your crypto. Property, loans and alternative assets are left out."
+      "alreadyInvested": "{{amount}} already invested",
+      "baseHelp": "What is already invested counts your safety net, your stocks and ETFs and your crypto. Property, loans and alternative assets are not part of it."
     },
     "classification": {
       "title": "Classify this security",
@@ -727,7 +731,7 @@
       "afterTitle": "Net worth after the shock",
       "todayHelp": "Your net worth today: {{value}}.",
       "todayMark": "Today: {{value}}",
-      "rowBar": "{{label}} after the shock: {{value}}",
+      "rowBar": "{{label}} after the shock",
       "keptBar": "Share of your net worth kept",
       "recoveryIn": "Back to today's level in {{duration}}",
       "recoveryNever": "Not back to today's level within {{years}} years"
