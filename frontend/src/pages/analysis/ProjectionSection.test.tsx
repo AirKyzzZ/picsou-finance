@@ -5,11 +5,11 @@ import { MemoryRouter } from 'react-router'
 import { ProjectionSection } from './ProjectionSection'
 import type { Projection, ProjectionScenario } from '@/types/api'
 
-/** A fact's value, by the id its row carries: one fact a line, its name, then its value. */
-const fact = (id: string) => document.querySelector(`[data-fact="${id}"] dd`)
+/** A figure of the two cards beside the chart, by the id it carries. */
+const fact = (id: string) => document.querySelector(`[data-fact="${id}"]`)
 
 /** An explanation kept behind an info icon: in the page, but in the tip's hidden text. */
-const behindInfoIcon = (text: string) => screen.getByText(text).closest('[hidden]')
+const behindInfoIcon = (text: string | RegExp) => screen.getByText(text).closest('[hidden]')
 
 function renderProjection() {
   return render(
@@ -84,49 +84,43 @@ describe('ProjectionSection', () => {
     goalsData.mockReturnValue([])
   })
 
-  it('opens on the reference amount at the horizon, to the thousand', () => {
+  it('opens on the reference amount at the horizon, to the thousand, and the range around it', () => {
     renderProjection()
 
+    expect(screen.getByRole('heading', { name: 'analysis.projection.resultTitle:20' })).toBeInTheDocument()
     // "About 475 633 euros" would claim a precision the assumed rate cannot have.
-    expect(screen.getByText(/^analysis\.projection\.conclusion:20,476\s000\s\u20ac$/)).toBeInTheDocument()
+    expect(fact('result')).toHaveTextContent(/^476\s000\s\u20ac$/)
+    // From the lowest scenario to the highest.
+    expect(fact('range')).toHaveTextContent(/^analysis\.projection\.rangeLine:342\s000\s\u20ac,641\s000\s\u20ac$/)
   })
 
-  it('gives the reference rate, what was paid in, and the range from the lowest to the highest scenario', () => {
+  it('gives what is paid in each month and in total, to the euro', () => {
     renderProjection()
 
-    // One fact a line. The paid-in total is known to the euro and keeps it; the two bounds are
-    // projections.
-    expect(fact('rate')).toHaveTextContent('analysis.projection.facts.rateValue:6.4%')
-    expect(fact('range')).toHaveTextContent(/^342\s000\s\u20ac\s–\s641\s000\s\u20ac$/)
-    expect(fact('contributed')).toHaveTextContent(/^168\s400\s\u20ac$/)
+    expect(fact('monthly')).toHaveTextContent(/^300\s\u20acanalysis\.projection\.perMonth$/)
+    // Known amounts, not projected ones: they keep every euro.
+    expect(fact('contributed')).toHaveTextContent(/^analysis\.projection\.contributedTotal:168\s400\s\u20ac,20$/)
+    // What the total starts from, and why it is not the net worth, is one tap away.
+    expect(behindInfoIcon(/^analysis\.projection\.baseHelp:96\s400\s\u20ac$/)).not.toBeNull()
   })
 
-  it('says what it projects from, and why that is not the net worth', () => {
+  it('keeps the rates and the method behind the info icon, each said once', () => {
     renderProjection()
 
-    expect(fact('base')).toHaveTextContent(/^96\s400\s\u20ac$/)
-    expect(fact('monthly')).toHaveTextContent(/^300\s\u20ac$/)
-    // Why it is not the net worth: behind the info icon by what is already invested.
-    expect(behindInfoIcon('analysis.projection.scope')).not.toBeNull()
-  })
-
-  it('explains the method behind the rate, not in a paragraph or a list of scenarios', () => {
-    renderProjection()
-
-    // The range above already gives the lowest and highest scenarios; the method is one tap away.
-    expect(behindInfoIcon('analysis.projection.howBody')).not.toBeNull()
+    const help = /^analysis\.projection\.rateHelp:6\.4% analysis\.projection\.rangeHelp:4\.4%,8\.2% analysis\.projection\.howBody$/
+    expect(behindInfoIcon(help)).not.toBeNull()
     expect(screen.queryByText(/^analysis\.projection\.scenarios\./)).not.toBeInTheDocument()
   })
 
   it('names one reference curve and one range, not four lines to tell apart', () => {
     renderProjection()
 
-    // The reference's rate is in the sentence above; the legend names the curve alone, so the
-    // rate is not read twice over the chart. The range's rates are said only here.
     const legend = screen.getByText('analysis.projection.series.reference').closest('ul')!
-    expect(within(legend).queryByText(/6\.4%/)).not.toBeInTheDocument()
-    expect(screen.getByText('analysis.projection.rangeLegend:4.4%,8.2%')).toBeInTheDocument()
-    expect(within(legend).getByText('analysis.projection.contributed')).toBeInTheDocument()
+    expect(within(legend).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'analysis.projection.series.reference',
+      'analysis.projection.series.range',
+      'analysis.projection.contributed',
+    ])
     // No per-scenario switches any more: the range replaced the need to hide three curves to
     // compare two.
     expect(screen.queryByRole('button', { pressed: true })).not.toBeInTheDocument()
@@ -143,7 +137,7 @@ describe('ProjectionSection', () => {
       'href',
       '/goals?create=recurring',
     )
-    expect(screen.queryByText(/analysis\.projection\.conclusion/)).not.toBeInTheDocument()
+    expect(fact('result')).toBeNull()
   })
 
   it('still projects a portfolio with no recurring plan, and says so', () => {
@@ -151,8 +145,10 @@ describe('ProjectionSection', () => {
     renderProjection()
 
     expect(screen.queryByText(/analysis\.projection\.nothingToProject/)).not.toBeInTheDocument()
-    expect(fact('base')).toHaveTextContent(/^96\s400\s\u20ac$/)
-    expect(fact('monthly')).toHaveTextContent('analysis.projection.facts.noMonthly')
+    expect(fact('result')).not.toBeNull()
+    expect(fact('monthly')).toHaveTextContent(/^0\s\u20ac/)
+    // The total would only repeat the starting point: the way to start a plan takes its line.
+    expect(fact('contributed')).toBeNull()
     expect(screen.getByRole('link', { name: 'analysis.projection.createRecurringLink' })).toHaveAttribute(
       'href',
       '/goals?create=recurring',

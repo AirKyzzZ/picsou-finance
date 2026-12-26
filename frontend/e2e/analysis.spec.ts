@@ -15,12 +15,10 @@ test.describe('Analysis', () => {
   test('should explain the score and show every tier', async ({ page }) => {
     await page.goto('/analysis')
     const balance = page.getByRole('tabpanel', { name: 'Équilibre' })
-    // The note is a row of the score table, its parts the rows under it; how it is computed is
-    // behind the icon beside it.
-    await expect(balance.locator('[data-fact="score"]')).toContainText(/Note.*\d+ sur 100/)
-    await expect(balance.locator('[data-fact="safetyNet"]')).toBeVisible()
-    await expect(balance.locator('[data-fact="allocation"]')).toBeVisible()
-    await balance.getByRole('button', { name: 'Comment la note est calculée' }).hover()
+    // One card a figure; how the score is computed is behind the icon beside its title.
+    await expect(balance.locator('[data-fact="score"]')).toContainText(/\d+\s*sur 100/)
+    await expect(balance.getByRole('heading', { name: 'Matelas de sécurité' })).toBeVisible()
+    await balance.getByRole('button', { name: "Note d'équilibre" }).hover()
     await expect(page.getByRole('tooltip')).toContainText(/compte pour 40\s%/)
     // The cushion is measured in euros beside the allocation bars, not as one of them.
     await expect(balance.getByText("Répartition par classe d'actifs")).toBeVisible()
@@ -69,18 +67,13 @@ test.describe('Analysis', () => {
   test('should state what the breakdown could not classify', async ({ page }) => {
     await page.goto('/analysis')
     await page.getByRole('tab', { name: 'Diversification' }).click()
-    // Coverage is stated rather than renormalised away — a bar over part of the portfolio must
-    // not read as one over all of it. The figure is a row; what it covers, behind its icon.
-    await expect(page.locator('[data-fact="coverage"]')).toContainText(/Couverture.*\d+\s%/)
-    await page.locator('[data-fact="coverage"]').getByRole('button').hover()
-    await expect(page.getByRole('tooltip')).toContainText(/Cette répartition couvre \d+\s% de vos actions et ETF/)
-    // The unplaced amount opens from its axis, not a third time from the summary above.
-    await expect(page.getByRole('button', { name: 'Voir le détail du montant non classé', exact: true })).toHaveCount(0)
+    // Stated rather than renormalised away: a score over part of the portfolio must not read as one
+    // over all of it. Each axis gives its own amount.
     const axisBadge = page.getByRole('button', {
       name: 'Voir le détail du montant non classé pour Zones géographiques',
       exact: true,
     })
-    await expect(axisBadge).toBeVisible()
+    await expect(axisBadge).toContainText(/\d+\s€ non classés/)
     await axisBadge.click()
     const dialog = page.getByRole('dialog')
     await expect(dialog.getByText('Positions non classées')).toBeVisible()

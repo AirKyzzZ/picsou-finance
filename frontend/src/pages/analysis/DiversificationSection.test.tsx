@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest'
 import { describe, it, expect, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { DiversificationSection } from './DiversificationSection'
 import { headlineAxis } from './unclassified'
 import { applyDemoClassifications, mockDiversification } from '@/demo/data/analysis'
@@ -59,6 +59,8 @@ function data(overrides: Partial<Diversification> = {}): Diversification {
   }
 }
 
+const fact = (id: string) => document.querySelector(`[data-fact="${id}"]`)
+
 describe('DiversificationSection', () => {
   it('translates known keys and renders an unmapped one verbatim', () => {
     render(<DiversificationSection data={data()} />)
@@ -72,48 +74,59 @@ describe('DiversificationSection', () => {
   it('shows both scores with what their effective counts mean', () => {
     render(<DiversificationSection data={data()} />)
 
-    expect(screen.getByText('analysis.balance.outOf100:80')).toBeInTheDocument()
-    expect(screen.getByText('analysis.balance.outOf100:70')).toBeInTheDocument()
+    expect(fact('score-sectors')).toHaveTextContent(/^80analysis\.score\.outOf$/)
+    expect(fact('score-countries')).toHaveTextContent(/^70analysis\.score\.outOf$/)
     expect(screen.getByText('analysis.diversification.effectiveSectors:4.8,6')).toBeInTheDocument()
     expect(screen.getByText('analysis.diversification.effectiveCountries:2.1,3')).toBeInTheDocument()
   })
 
-  it('opens on the largest dependence of the axis that leans hardest', () => {
-    render(
-      <DiversificationSection
-        data={data({
-          countries: {
-            score: 40, effectiveCount: 1.2, targetCount: 3, basis: 'EXPOSURE', classifiedValueEur: 10000, coveragePercent: 100,
-            slices: [
-              { label: 'US', percent: 90, valueEur: 9000, contributorCount: 1, contributors: [{ ticker: 'IWDA', valueEur: 9000, sharePercent: 100 }] },
-              { label: 'FR', percent: 10, valueEur: 1000, contributorCount: 1, contributors: [{ ticker: 'IWDA', valueEur: 1000, sharePercent: 100 }] },
-            ],
-          },
-        })}
-      />,
-    )
+  it('gives no score to an axis with nothing placed on it', () => {
+    render(<DiversificationSection data={data({ countries: { ...data().countries, score: 0, slices: [] } })} />)
 
-    // The sectors score 80, the countries 40: the sentence is about the countries.
-    expect(screen.getByText(/^analysis\.diversification\.conclusion\.dependence:United States,90/)).toBeInTheDocument()
+    // "0 out of 100" would grade holdings nobody has placed yet.
+    expect(fact('score-countries')).toBeNull()
+    expect(screen.getByText('analysis.diversification.noData')).toBeInTheDocument()
+    expect(fact('score-sectors')).not.toBeNull()
   })
 
-  it('says the holdings are well spread once both axes score 75 or more', () => {
-    render(
-      <DiversificationSection
-        data={data({ countries: { ...data().countries, score: 90 } })}
-      />,
-    )
-
-    expect(screen.getByText('analysis.diversification.conclusion.balanced')).toBeInTheDocument()
+  /** `count` sectors of equal weight, named sector1, sector2… */
+  const sectorsOf = (count: number) => ({
+    ...data().sectors,
+    slices: Array.from({ length: count }, (_, i) => ({
+      label: `sector${i + 1}`, percent: 100 / count, valueEur: 10000 / count, contributorCount: 1,
+      contributors: [{ ticker: 'IWDA', valueEur: 10000 / count, sharePercent: 100 }],
+    })),
   })
 
-  it('states the coverage and lists what could not be placed', () => {
+  it('lists the five largest slices, the others on demand', () => {
+    render(<DiversificationSection data={data({ sectors: sectorsOf(8) })} />)
+    const sectors = screen.getByRole('region', { name: 'analysis.diversification.sectors' })
+
+    expect(within(sectors).getByText('sector5')).toBeInTheDocument()
+    expect(within(sectors).queryByText('sector6')).not.toBeInTheDocument()
+
+    fireEvent.click(within(sectors).getByRole('button', { name: 'analysis.diversification.showMore:3' }))
+    expect(within(sectors).getByText('sector8')).toBeInTheDocument()
+
+    fireEvent.click(within(sectors).getByRole('button', { name: 'analysis.diversification.showLess' }))
+    expect(within(sectors).queryByText('sector6')).not.toBeInTheDocument()
+  })
+
+  it('shows a sixth slice rather than a button in its place', () => {
+    render(<DiversificationSection data={data({ sectors: sectorsOf(6) })} />)
+
+    expect(screen.getByText('sector6')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /showMore/ })).not.toBeInTheDocument()
+  })
+
+  it('gives the amount each axis could not place, and lists the lines behind it', () => {
     render(
       <DiversificationSection
         data={data({
           classifiedValueEur: 6000,
           unclassifiedValueEur: 4000,
           coveragePercent: 60,
+          countries: { ...data().countries, classifiedValueEur: 6000 },
           unclassified: [
             {
               ticker: 'MC.PA',
@@ -129,8 +142,12 @@ describe('DiversificationSection', () => {
       />,
     )
 
-    // A bar computed over 60% of the portfolio must not read as one computed over all of it.
-    expect(screen.getByText('analysis.diversification.coverage:60%')).toBeInTheDocument()
+    // A score computed over 60% of the portfolio must not read as one computed over all of it. The
+    // sectors place everything, so they have no such amount.
+    expect(
+      screen.getByRole('button', { name: 'analysis.diversification.unclassifiedAxisAria:analysis.diversification.countries' }),
+    ).toHaveTextContent(/unclassifiedAmount:\D*4\D?000/)
+    expect(screen.getAllByRole('button', { name: /unclassifiedAxisAria/ })).toHaveLength(1)
     // Naming the line is the point: a bare total says the score is wrong without saying why.
     expect(screen.getByText('LVMH')).toBeInTheDocument()
     expect(screen.getByText('MC.PA')).toBeInTheDocument()
@@ -189,7 +206,7 @@ describe('DiversificationSection', () => {
     expect(screen.queryByText('energy')).not.toBeInTheDocument()
   })
 
-  it('merges hairline slices into an explicit other slice with matching legend and drill-down percentage', () => {
+  it('merges hairline slices into an explicit other slice with matching row and drill-down amount', () => {
     render(
       <DiversificationSection
         data={data({
@@ -269,7 +286,6 @@ describe('DiversificationSection', () => {
     // Closed by default: the panel is an answer to a question, not permanent furniture.
     expect(screen.queryByText('Apple Inc.')).not.toBeInTheDocument()
 
-    // The legend entry is a button; the panel header repeats the label, so target the role.
     fireEvent.click(screen.getByRole('button', { name: /United States/ }))
 
     // "US 100 %" is not an answer until you can see which lines produced it.
@@ -280,38 +296,13 @@ describe('DiversificationSection', () => {
   it('closes the panel when the same slice is selected again', () => {
     render(<DiversificationSection data={data()} />)
 
-    const legendEntry = () => screen.getByRole('button', { name: /Technology/ })
+    const row = () => screen.getByRole('button', { name: /Technology/ })
 
-    fireEvent.click(legendEntry())
+    fireEvent.click(row())
     expect(screen.getByText('iShares Core MSCI World')).toBeInTheDocument()
 
-    fireEvent.click(legendEntry())
+    fireEvent.click(row())
     expect(screen.queryByText('iShares Core MSCI World')).not.toBeInTheDocument()
-  })
-
-  it('opens on the list, offers the two charts and remembers the choice', () => {
-    window.localStorage.removeItem('picsou.diversification.view')
-    render(<DiversificationSection data={data()} />)
-
-    // The list reads before it is decoded: it is the default, and each row opens its holdings.
-    expect(screen.getByRole('radio', { name: 'analysis.diversification.views.bar' })).toBeChecked()
-    expect(screen.getByRole('button', { name: /Technology/ })).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.getByRole('radio', { name: 'analysis.diversification.views.donut' })).toBeInTheDocument()
-
-    fireEvent.click(screen.getByRole('radio', { name: 'analysis.diversification.views.treemap' }))
-
-    expect(window.localStorage.getItem('picsou.diversification.view')).toBe('treemap')
-  })
-
-  it('keeps the drill-down working whichever rendering is chosen', () => {
-    render(<DiversificationSection data={data()} />)
-
-    fireEvent.click(screen.getByRole('radio', { name: 'analysis.diversification.views.treemap' }))
-    // The three views share one selection model rather than each holding its own, so a slice
-    // opened from the treemap resolves to the same panel the legend would have opened.
-    fireEvent.click(screen.getAllByRole('button', { name: /Technology/ })[0])
-
-    expect(screen.getByText('iShares Core MSCI World')).toBeInTheDocument()
   })
 
   it('opens the unclassified breakdown from the badge, hides Classify on incomplete composition, and lets the user classify other reasons', () => {

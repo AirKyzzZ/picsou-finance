@@ -9,6 +9,8 @@ import { chooseSelectorOption, openSelector } from '@/test/astryx-selector'
 import { escapeRegExp } from '@/test/escape-regexp'
 
 const fact = (id: string) => document.querySelector(`[data-fact="${id}"]`)
+/** A class or an account of the detail card, by its name. */
+const row = (name: string) => screen.getByText(name).closest('li')!
 
 const expenses = vi.hoisted(() => ({ value: 2000 as number | null }))
 const plan = vi.hoisted(() => ({ monthly: 1000 }))
@@ -86,7 +88,6 @@ describe('SimulationSection', () => {
     render(<SimulationSection pyramid={pyramid} />)
 
     expect(screen.getByText('analysis.error')).toBeInTheDocument()
-    expect(screen.queryByText('analysis.simulation.noGoals')).not.toBeInTheDocument()
     expect(fact('after')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'common.retry' }))
     expect(goalsQuery.refetch).toHaveBeenCalledOnce()
@@ -97,13 +98,15 @@ describe('SimulationSection', () => {
     netWorth.value = 102000
     render(<SimulationSection pyramid={pyramid} />)
 
-    // 20 000 lost on the equities, out of the dashboard's 102 000: −19.6 %, not −17.9 %.
-    expect(fact('before')).toHaveTextContent(/102,000$/)
-    expect(fact('after')).toHaveTextContent(/82,000-\D*20,000 \([-−]19\.6%\)$/)
-    const rest = screen.getByText('analysis.simulation.rows.rest').closest('tr')!
-    // The same 10 000 owed before and after, with no change line and no colour: a debt is not a loss.
-    expect(within(rest).getAllByText(/10,000/).length).toBeGreaterThan(0)
+    // 20 000 lost on the equities, out of the dashboard's 102 000, not the pyramid's 112 000.
+    expect(screen.getByText(/^analysis\.simulation\.todayHelp:\D*102,000 /)).toBeInTheDocument()
+    expect(fact('after')).toHaveTextContent(/82,000[-−]\D*20,000$/)
+    const rest = row('analysis.simulation.rows.rest')
+    // The same 10 000 owed before and after, with no change line, no colour and no bar: a debt is
+    // neither a loss nor something owned.
+    expect(within(rest).getByText(/10,000/)).toBeInTheDocument()
     expect(rest.querySelector(`.${NEGATIVE_AMOUNT_CLASS}`)).toBeNull()
+    expect(within(rest).queryByRole('progressbar')).not.toBeInTheDocument()
   })
 
   it('leaves the rest out when the dashboard and the pyramid agree', () => {
@@ -115,12 +118,12 @@ describe('SimulationSection', () => {
   it('says how long the net worth takes to come back, and what that rests on', () => {
     render(<SimulationSection pyramid={pyramid} />)
 
-    // 20 000 to rebuild at 1 000 a month and no return: a year and eight months. The duration is
-    // the row's figure; what it rests on is behind its info icon.
-    expect(fact('recovery')).toHaveTextContent(/duration\.years:1,analysis\.simulation\.duration\.months:8$/)
+    // 20 000 to rebuild at 1 000 a month and no return: a year and eight months. The duration is on
+    // the card; what it rests on is behind its info icon.
+    expect(fact('recovery')).toHaveTextContent(/^analysis\.simulation\.recoveryIn:.*duration\.years:1,analysis\.simulation\.duration\.months:8$/)
     expect(
       screen.getByText(
-        /^analysis\.simulation\.recovery\.savings:\D*1,000,0\.0%,analysis\.simulation\.duration\.both:analysis\.simulation\.duration\.years:1,analysis\.simulation\.duration\.months:8$/,
+        /^analysis\.simulation\.todayHelp:\D*112,000 analysis\.simulation\.recovery\.savings:\D*1,000,0\.0%,analysis\.simulation\.duration\.both:analysis\.simulation\.duration\.years:1,analysis\.simulation\.duration\.months:8$/,
       ),
     ).toBeInTheDocument()
   })
@@ -129,17 +132,37 @@ describe('SimulationSection', () => {
     plan.monthly = 0
     render(<SimulationSection pyramid={pyramid} />)
 
-    expect(screen.getByText('analysis.simulation.recovery.never:50')).toBeInTheDocument()
+    expect(fact('recovery')).toHaveTextContent('analysis.simulation.recoveryNever:50')
+    expect(screen.getByText(/ analysis\.simulation\.recovery\.never:50$/)).toBeInTheDocument()
   })
 
   it('shows the equity crash by account, coloured as a loss on the change only', () => {
     render(<SimulationSection pyramid={pyramid} />)
     fireEvent.click(screen.getByRole('radio', { name: 'analysis.simulation.byAccount' }))
 
-    const pea = screen.getByText('PEA').closest('tr')!
-    expect(within(pea).getAllByText(/100,000/).length).toBeGreaterThan(0)
+    const pea = row('PEA')
+    // Today's level is the mark on its bar.
+    expect(within(pea).getByLabelText(/^analysis\.simulation\.todayMark:\D*100,000$/)).toBeInTheDocument()
     expect(within(pea).getByText(/^\u20ac80,000$/)).not.toHaveClass(NEGATIVE_AMOUNT_CLASS)
     expect(within(pea).getByText(/20,000/)).toHaveClass(NEGATIVE_AMOUNT_CLASS)
+  })
+
+  it('lists only what the member holds, and marks only what the shock moves', () => {
+    render(<SimulationSection pyramid={pyramid} />)
+
+    // No crypto in this portfolio: "0 before, 0 after" says nothing.
+    expect(screen.queryByText('analysis.simulation.classes.CRYPTO')).not.toBeInTheDocument()
+    const cash = row('analysis.simulation.classes.CASH')
+    expect(within(cash).getByRole('progressbar')).toBeInTheDocument()
+    expect(within(cash).queryByLabelText(/todayMark/)).not.toBeInTheDocument()
+  })
+
+  it('shows no goals card to a member without a savings goal', () => {
+    goalsQuery.data = []
+    render(<SimulationSection pyramid={pyramid} />)
+
+    expect(fact('after')).not.toBeNull()
+    expect(screen.queryByRole('heading', { name: 'analysis.simulation.goals' })).not.toBeInTheDocument()
   })
 
   it('names the goal the crash pushes back, and by how long', () => {
@@ -164,19 +187,22 @@ describe('SimulationSection', () => {
     netWorth.value = 12000
     render(<SimulationSection pyramid={{ ...pyramid, tiers: [] }} />)
 
-    expect(screen.getByText(/^analysis\.simulation\.unchanged:\D*12,000$/)).toBeInTheDocument()
+    expect(fact('after')).toHaveTextContent(/^\D*12,000$/)
+    expect(screen.getByText('analysis.simulation.unchanged')).toBeInTheDocument()
     expect(screen.queryByText(/analysis\.simulation\.recovery/)).not.toBeInTheDocument()
   })
 
-  it('says what each preset does in the list and once chosen', async () => {
+  it('says what each preset does in the list, and once chosen when its name does not', async () => {
     render(<SimulationSection pyramid={pyramid} />)
+    // "Stocks down 20%" is the whole shock already.
+    expect(fact('shock')).toBeNull()
 
     const list = await openSelector(scenarioPicker)
     const crisis = within(list).getByRole('option', { name: /analysis\.simulation\.presets\.like2008/ })
     expect(crisis).toHaveTextContent(/shockPart\.EQUITY:[-\u2212]50%.*shockPart\.REAL_ESTATE:[-\u2212]15%.*shockPart\.CRYPTO:[-\u2212]70%/)
     fireEvent.click(crisis)
 
-    expect(screen.getByText(/^analysis\.simulation\.applied:analysis\.simulation\.shockPart\.EQUITY:[-\u2212]50%/)).toBeInTheDocument()
+    expect(fact('shock')).toHaveTextContent(/^Analysis\.simulation\.shockPart\.EQUITY:[-\u2212]50%/)
   })
 
   it('asks for the expenses instead of showing a loss of income with no impact', async () => {
@@ -191,14 +217,15 @@ describe('SimulationSection', () => {
     expect(configure).toHaveBeenCalledOnce()
   })
 
-  it('counts the months without income in each table, last, so both read down to the total', async () => {
+  it('counts the months without income in both views, last, so each reads down to the total', async () => {
     render(<SimulationSection pyramid={pyramid} />)
     await choose('incomeLoss')
 
-    const byClass = screen.getAllByRole('row').at(-1)!
-    expect(byClass).toHaveTextContent('analysis.simulation.rows.incomeLoss')
+    // The only row that moves: its amount is the loss, said once.
+    expect(row('analysis.simulation.rows.incomeLoss').querySelectorAll(`.${NEGATIVE_AMOUNT_CLASS}`)).toHaveLength(1)
+    expect(row('analysis.simulation.rows.incomeLoss').nextElementSibling).toBeNull()
     fireEvent.click(screen.getByRole('radio', { name: 'analysis.simulation.byAccount' }))
-    expect(screen.getAllByRole('row').at(-1)).toHaveTextContent('analysis.simulation.rows.incomeLoss')
+    expect(row('analysis.simulation.rows.incomeLoss').nextElementSibling).toBeNull()
   })
 
   it('treats an explicit custom expenses of zero as stated, not missing', async () => {
@@ -209,7 +236,7 @@ describe('SimulationSection', () => {
 
     expect(screen.queryByText('analysis.simulation.expensesMissing')).not.toBeInTheDocument()
     // Zero expenses, whatever was detected: the months without income cost nothing.
-    expect(screen.getByText(/^analysis\.simulation\.unchanged:/)).toBeInTheDocument()
+    expect(screen.getByText('analysis.simulation.unchanged')).toBeInTheDocument()
   })
 
   it('still asks for the expenses on a custom loss of income when the field is empty and none are detected', async () => {
@@ -227,8 +254,9 @@ describe('SimulationSection', () => {
     expect(screen.getByText('analysis.simulation.appliedNone')).toBeInTheDocument()
 
     fireEvent.change(shockField('EQUITY'), { target: { value: '-50' } })
-    expect(fact('before')).toHaveTextContent(/112,000$/)
     expect(fact('after')).toHaveTextContent(/62,000/)
+    // The form right below says it already.
+    expect(fact('shock')).toBeNull()
 
     fireEvent.change(shockField('EQUITY'), { target: { value: '-150' } })
     expect(shockField('EQUITY')).toHaveAttribute('aria-invalid', 'true')
