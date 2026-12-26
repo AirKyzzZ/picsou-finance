@@ -456,13 +456,21 @@ def _strong_auth_params(page: str) -> tuple[str, str]:
 async def _start_app_push(client: httpx.AsyncClient) -> dict[str, Any]:
     """Ask BoursoBank to push a validation to the customer's phone."""
     await client.get(SECURISATION_PATH, follow_redirects=True)
-    page = (await client.get(VALIDATION_PATH, follow_redirects=True)).text
+    validation = await client.get(VALIDATION_PATH, follow_redirects=True)
+    page = validation.text
 
     if "brs-otp-webtoapp" not in page:
         other = re.search(r"brs-otp-(?P<kind>sms|email)", page)
         if other:
             log.info("BoursoBank asked for an unsupported second factor: %s", other.group("kind"))
             raise HTTPException(status_code=501, detail="MFA_TYPE_UNSUPPORTED")
+        log.warning(
+            "BoursoBank validation page: status=%s on_securisation=%s network_refusal=%s tags=%s",
+            validation.status_code,
+            landed_on_securisation(validation),
+            bool(re.search(r"anonymi[sz]|\bvpn\b|\bproxy\b", page, re.IGNORECASE)),
+            sorted(set(re.findall(r"<(brs-[a-z-]+)", page))),
+        )
         raise AccountsFormatError(
             "UPSTREAM_FORMAT_CHANGED", "Securisation page offered no known second factor"
         )
