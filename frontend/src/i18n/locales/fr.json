@@ -485,7 +485,7 @@
       "leverageBonus": "Votre bien acheté à crédit : +{{value}}.",
       "cushionOverTarget": "Votre matelas dépasse sa cible : il compte pour {{value}} sur 100.",
       "cushionNotCounted": "Vos dépenses mensuelles ne sont pas renseignées : le matelas n'est pas compté, la note ne repose que sur la répartition.",
-      "allocationNotCounted": "Rien n'est placé au-delà du matelas : la note ne repose que sur lui.",
+      "allocationNotCounted": "Crédits déduits, il ne reste rien à répartir au-delà du matelas : la note ne repose que sur lui.",
       "notRated": "Non évalué"
     },
     "safetyNet": {
@@ -593,7 +593,7 @@
       "rateHelp": "Rendement de référence : {{rate}} par an.",
       "rangeHelp": "Selon les marchés : de {{low}} à {{high}} par an.",
       "alreadyInvested": "{{amount}} déjà placés",
-      "baseHelp": "Ce qui est déjà placé compte votre matelas de sécurité, vos actions et ETF et vos cryptos. L'immobilier, les prêts et les actifs alternatifs n'en font pas partie."
+      "baseHelp": "Le montant par mois réunit tous vos plans. Ce qui est déjà placé et le total ne comptent que votre matelas de sécurité, vos actions et ETF et vos cryptos : ni l'immobilier (SCPI comprises), ni les prêts, ni les actifs alternatifs."
     },
     "classification": {
       "title": "Classer ce titre",

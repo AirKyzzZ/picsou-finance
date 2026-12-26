@@ -475,7 +475,7 @@
       "leverageBonus": "Deine auf Kredit gekaufte Immobilie: +{{value}}.",
       "cushionOverTarget": "Deine Sicherheitsrücklage liegt über ihrem Ziel: Sie zählt mit {{value}} von 100.",
       "cushionNotCounted": "Deine monatlichen Ausgaben fehlen noch: Die Sicherheitsrücklage wird nicht gezählt, die Bewertung beruht nur auf der Aufteilung.",
-      "allocationNotCounted": "Außer der Sicherheitsrücklage ist nichts angelegt: Die Bewertung beruht nur auf ihr.",
+      "allocationNotCounted": "Nach Abzug der Kredite bleibt außer der Sicherheitsrücklage nichts aufzuteilen: Die Bewertung beruht nur auf ihr.",
       "notRated": "Nicht bewertet"
     },
     "safetyNet": {
@@ -583,7 +583,7 @@
       "rateHelp": "Referenzrendite: {{rate}} pro Jahr.",
       "rangeHelp": "Je nach Marktlage: {{low}} bis {{high}} pro Jahr.",
       "alreadyInvested": "{{amount}} schon angelegt",
-      "baseHelp": "Schon angelegt sind dein Notgroschen, deine Aktien und ETFs und deine Kryptowährungen. Immobilien, Kredite und alternative Anlagen gehören nicht dazu."
+      "baseHelp": "Der monatliche Betrag umfasst alle deine Pläne. Das schon Angelegte und die Gesamtsumme zählen nur deinen Notgroschen, deine Aktien und ETFs und deine Kryptowährungen: weder Immobilien (auch keine Immobilienfonds) noch Kredite oder alternative Anlagen."
     },
     "classification": {
       "title": "Wertpapier einordnen",

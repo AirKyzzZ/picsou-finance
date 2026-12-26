@@ -348,8 +348,6 @@ describe('ProjectionSection', () => {
     )
   })
 
-  // A plan whose end date has passed pays nothing, so the projection shows 0 \u20ac a month. Before,
-  // it then offered to create a plan, and the member made a second one for the same money.
   it('gives the total of a plan that has not started yet, and says when it does', () => {
     // Nothing this month, but the backend already counts the plan from its start date.
     useProjection.mockReturnValue({ data: projection({ monthlyInflowEur: 0 }) })
@@ -363,6 +361,20 @@ describe('ProjectionSection', () => {
     expect(screen.getByText(/analysis\.projection\.planUpcoming:PEA/)).toBeInTheDocument()
   })
 
+  it('keeps the total beside monthly payments that are not part of it', () => {
+    // A property fund: the backend counts the plan in the month, but not in what is projected.
+    useProjection.mockReturnValue({
+      data: projection({ monthlyInflowEur: 200, scenarios: [scenario('REFERENCE', 6.35, 330000, 96400)] }),
+    })
+    renderProjection()
+
+    expect(fact('monthly')).toHaveTextContent(/^200\s\u20ac/)
+    // The same amount as the starting point: the payments add nothing to it.
+    expect(fact('contributed')).toHaveTextContent(/contributedTotal:96\s400\s\u20ac,20$/)
+  })
+
+  // A plan whose end date has passed pays nothing, so the projection shows 0 \u20ac a month. Before,
+  // it then offered to create a plan, and the member made a second one for the same money.
   it('points at an ended plan instead of offering to create another one', () => {
     useProjection.mockReturnValue({
       data: projection({ monthlyInflowEur: 0, detectedMonthlyInflowEur: null }),

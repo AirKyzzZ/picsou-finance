@@ -275,9 +275,10 @@ export function ProjectionSection() {
   const customFinal = last?.custom
   // In whole euros, as shown: a few cents would read "0 € already invested".
   const hasBase = Math.round(data.baseValueEur) > 0
-  // Not `monthlyInflowEur > 0`: a plan that starts later pays nothing this month and still adds to
-  // the total.
-  const paysIn = last != null && Math.round(last.contributed - data.baseValueEur) > 0
+  // Neither condition covers the other: a plan that starts later pays nothing this month but adds to
+  // the total, and one into property or an alternative asset pays this month but adds nothing to it.
+  const hasTotal =
+    last != null && (data.monthlyInflowEur > 0 || Math.round(last.contributed - data.baseValueEur) > 0)
   const yWidth = ticksWidth(yAxis.ticks, money.tick)
 
   // The assumptions behind the amount: always there, never in the way.
@@ -339,8 +340,9 @@ export function ProjectionSection() {
           </Card>
 
           <Card padding={5}>
-            {/* The total starts from what is already invested, which is not the net worth of the
-                dashboard: the icon says what it counts. */}
+            {/* The month counts every plan. The other two amounts leave out property, loans and
+                alternatives, so they match neither the month nor the net worth of the dashboard:
+                the icon says so. */}
             <CardHeader title={t('analysis.projection.contributed')} help={t('analysis.projection.baseHelp')} />
             <div className="flex flex-col gap-3">
               <div className="flex items-baseline gap-1.5" data-fact="monthly">
@@ -349,7 +351,7 @@ export function ProjectionSection() {
               </div>
               {/* In view, not behind the icon: 200 a month under a total of 148 000 would seem to be
                   what the payments alone make. */}
-              {(hasBase || paysIn) && (
+              {(hasBase || hasTotal) && (
                 <div className="flex flex-col gap-1">
                   {hasBase && (
                     <Text type="supporting" color="secondary" hasTabularNumbers data-fact="base">
@@ -357,7 +359,7 @@ export function ProjectionSection() {
                     </Text>
                   )}
                   {/* With nothing ever paid in, the total would only repeat the starting point. */}
-                  {paysIn && (
+                  {hasTotal && (
                     <Text type="supporting" color="secondary" hasTabularNumbers data-fact="contributed">
                       {t('analysis.projection.contributedTotal', { amount: whole(last.contributed), years })}
                     </Text>

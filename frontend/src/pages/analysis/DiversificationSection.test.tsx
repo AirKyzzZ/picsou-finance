@@ -149,6 +149,23 @@ describe('DiversificationSection', () => {
     expect(screen.queryByText('Others')).not.toBeInTheDocument()
   })
 
+  it('treats hairlines folded together as the remainder too', () => {
+    // Without an `other` slice from the API: eight hairlines of 0.4 outweigh the fifth named one.
+    const slice = (label: string, percent: number) => ({
+      label, percent, valueEur: percent * 100, contributorCount: 1, contributors: [],
+    })
+    const slices = [
+      ...[60, 20, 10, 3, 2, 1.8].map((percent, i) => slice(`sector${i + 1}`, percent)),
+      ...Array.from({ length: 8 }, (_, i) => slice(`hairline${i + 1}`, 0.4)),
+    ]
+    render(<DiversificationSection data={data({ sectors: { ...data().sectors, slices } })} />)
+    const sectors = screen.getByRole('region', { name: 'analysis.diversification.sectors' })
+
+    const remainder = within(sectors).getByText('Others').closest('li')!
+    expect(remainder.querySelector('.bg-muted-foreground')).not.toBeNull()
+    expect(within(sectors).queryByText('sector5')).not.toBeInTheDocument()
+  })
+
   it('gives the amount each axis could not place, and lists the lines behind it', () => {
     render(
       <DiversificationSection

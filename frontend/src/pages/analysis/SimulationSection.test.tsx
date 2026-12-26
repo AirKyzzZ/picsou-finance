@@ -201,6 +201,8 @@ describe('SimulationSection', () => {
     const cash = row('analysis.simulation.classes.CASH')
     expect(within(cash).getByRole('progressbar')).toBeInTheDocument()
     expect(within(cash).queryByLabelText(/todayMark/)).not.toBeInTheDocument()
+    // The mark says today's amount: written on the row too, it would be there twice.
+    expect(row('analysis.simulation.classes.EQUITY').textContent?.match(/todayMark/g)).toHaveLength(1)
   })
 
   it('shows no goals card to a member without a savings goal', () => {
@@ -271,6 +273,7 @@ describe('SimulationSection', () => {
     expect(fact('shock')).toBeNull()
     // The only row that moves: its amount is the loss, said once.
     expect(row('analysis.simulation.rows.incomeLoss').querySelectorAll(`.${NEGATIVE_AMOUNT_CLASS}`)).toHaveLength(1)
+    expect(row('analysis.simulation.rows.incomeLoss').textContent?.match(/\u20ac/g)).toHaveLength(1)
     expect(row('analysis.simulation.rows.incomeLoss').nextElementSibling).toBeNull()
     fireEvent.click(screen.getByRole('radio', { name: 'analysis.simulation.byAccount' }))
     expect(row('analysis.simulation.rows.incomeLoss').nextElementSibling).toBeNull()

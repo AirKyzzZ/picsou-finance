@@ -485,7 +485,7 @@
       "leverageBonus": "Your property bought on credit: +{{value}}.",
       "cushionOverTarget": "Your safety net is above its target: it counts for {{value}} out of 100.",
       "cushionNotCounted": "Your monthly expenses are not set: the safety net is not counted, the score rests on the allocation alone.",
-      "allocationNotCounted": "Nothing is invested beyond the safety net: the score rests on it alone.",
+      "allocationNotCounted": "Once loans are deducted, nothing is left to allocate beyond the safety net: the score rests on it alone.",
       "notRated": "Not rated"
     },
     "safetyNet": {
@@ -593,7 +593,7 @@
       "rateHelp": "Reference return: {{rate}} a year.",
       "rangeHelp": "Depending on the markets: {{low}} to {{high}} a year.",
       "alreadyInvested": "{{amount}} already invested",
-      "baseHelp": "What is already invested counts your safety net, your stocks and ETFs and your crypto. Property, loans and alternative assets are not part of it."
+      "baseHelp": "The monthly amount adds up all your plans. What is already invested and the total only count your safety net, your stocks and ETFs and your crypto: not property (property funds included), loans or alternative assets."
     },
     "classification": {
       "title": "Classify this security",

@@ -198,6 +198,8 @@ describe('PyramidSection', () => {
     )
 
     expect(screen.getByText(/^analysis\.safetyNet\.covered:/)).toBeInTheDocument()
+    // It loses no point either: "counts for 100 out of 100" would explain nothing.
+    expect(screen.queryByText(/cushionOverTarget/)).not.toBeInTheDocument()
   })
 
   it('says behind the info icon what current accounts hold, only when they hold something', () => {
