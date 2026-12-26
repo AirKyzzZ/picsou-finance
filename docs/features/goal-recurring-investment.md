@@ -334,18 +334,22 @@ of them went through a formatter at all.
 
 Two cards stand beside the chart, and **each figure is said once**:
 
-- **« Dans 20 ans »**: what the invested savings would reach on the reference scenario, and under it
-  the range from the lowest scenario to the highest. The reference's rate, the range's rates and the
-  method are behind the info icon.
+- **« Dans 20 ans »**: what the invested savings would reach on the reference scenario, and under
+  it the range from the lowest scenario to the highest. What it counts (it is not the net worth),
+  the reference's rate, the range's rates and the method are behind the info icon.
 - **« Vos versements »**: the amount paid in each month, what is already invested, and the total
   at the horizon, one a line. The starting amount stays in view: under "200 € par mois" alone, a
-  total that includes it would read as what the payments make. The month adds up every plan; the
-  other two count the safety net, equities and crypto only, as the curve does. The info icon says
-  so, because the member compares them with the month or with the net worth on the dashboard and
-  finds a different figure. So the total shows as soon as one side has something to say: a plan
-  that starts later pays nothing this month but is in the total, and a plan into a property fund
-  pays this month but leaves the total where it started. With nothing ever paid in, the total
-  would only repeat the starting point: the link to start or edit a plan takes its line.
+  total that includes it would read as what the payments make. The month adds up every running
+  plan; the other two count the safety net, equities and crypto only, as the curve does. The info
+  icon says so, because the member compares them with the month or with the net worth on the
+  dashboard and finds a different figure. So the total shows as soon as one side has something to
+  say: a plan that starts later pays nothing this month but is in the total, and a plan into a
+  property fund pays this month but leaves the total where it started. With nothing ever paid in,
+  the total would only repeat the starting point: the link to start or edit a plan takes its line.
+
+The horizon switch sits in the chart's card, under the two others on a phone. The previous horizon
+stays on screen while the next one loads (`placeholderData`), under its own number of years: an empty
+tab scrolled the page back to its top and took the switch away from the finger.
 
 Until 2026-12-25 a full-width card opened the tab with a sentence and five rows over the chart.
 

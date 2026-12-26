@@ -288,7 +288,8 @@ and "deliberately unclassified" cannot diverge.
 - `SecurityIdentityService.java` — ticker → ISIN, recorded at sync
 - `backend-rs/src/market/justetf.rs` — fees, policy, fallback breakdown
 - `ClassificationKeys.java` — the unlisted sector and region
-- `frontend/src/pages/analysis/DiversificationSection.tsx`, `SliceContributors.tsx`, `UnclassifiedBreakdownDialog.tsx`, `unclassified.ts`, `frontend/src/lib/chart-palette.ts`
+- `frontend/src/pages/analysis/DiversificationSection.tsx`, `SliceContributors.tsx`, `UnclassifiedBreakdownDialog.tsx`, `unclassified.ts`
+- `frontend/src/lib/chart-palette.ts` — the slice colours of the holding panel and of the projection's allocation
 - `frontend/src/pages/analysis/HoldingClassificationModal.tsx` — the editor, shared by the
   analysis and the holding panel: an Astryx `Dialog` with three `Selector`s, whose "Let Picsou
   decide" is a value of its own (`inherit`, sent as null) and whose unlisted sector and region sit
@@ -329,7 +330,7 @@ PUT /api/accounts/{id}/holdings/{ticker}/classification
 | Coverage stated, never renormalised | A score over 60% of a portfolio must not read as a score over all of it | Renormalising to the classified part silently |
 | Unlisted holdings get `private_equity` / `XU` | An ELTIF is not a failed lookup, it is a class of asset; without a home it sat in the to-classify list forever | Leaving them unclassified; using `ZZ`, which CLDR defines as *Unknown Region* and would conflate a verdict with an absent answer |
 | Override keyed `(member, ticker)` | Survives the prune that deletes `account_holding` rows a provider stops reporting | A column on `account_holding` |
-| Palette extracted to `lib/chart-palette.ts` | One ETF's sectors and the whole portfolio's should read as the same chart at two scales | A second palette in the new component |
+| Palette extracted to `lib/chart-palette.ts` | One definition for the charts that tell slices apart by colour: a holding's sectors, the projection's allocation. The Diversification rows need none, each has its name on it | A second palette in the new component |
 
 ## Gotchas / Pitfalls
 

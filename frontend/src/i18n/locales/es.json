@@ -580,10 +580,11 @@
       "rangeLine": "De {{low}} a {{high}} según los mercados",
       "perMonth": "al mes",
       "contributedTotal": "{{amount}} en total en {{years}} años",
+      "scopeHelp": "Este importe solo cuenta tu colchón de seguridad, tus acciones y ETF y tus criptomonedas: no es tu patrimonio.",
       "rateHelp": "Rentabilidad de referencia: {{rate}} al año.",
       "rangeHelp": "Según los mercados: del {{low}} al {{high}} al año.",
       "alreadyInvested": "{{amount}} ya invertidos",
-      "baseHelp": "El importe mensual suma todos tus planes. Lo ya invertido y el total solo cuentan tu colchón de seguridad, tus acciones y ETF y tus criptomonedas: ni los inmuebles (fondos inmobiliarios incluidos), ni los préstamos, ni los activos alternativos."
+      "baseHelp": "El importe mensual suma tus planes en curso. Lo ya invertido y el total solo cuentan tu colchón de seguridad, tus acciones y ETF y tus criptomonedas: ni los inmuebles (fondos inmobiliarios incluidos), ni los préstamos, ni los activos alternativos. El total cuenta también tus planes futuros."
     },
     "classification": {
       "title": "Clasificar este valor",

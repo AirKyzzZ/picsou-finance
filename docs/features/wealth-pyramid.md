@@ -372,8 +372,8 @@ GET /api/analysis/pyramid
 - `AnalysisControllerTest` — the member id comes from `UserContext`
 - `tests/integration/accounts/analysis.rs` — a tracked account in its fund's tier, daily cash on
   the resolved tier, a recurring plan into a tracked account
-- `PyramidSection.test.tsx` — the conclusion's order (cushion before money to move), the score's
-  parts folded until asked, a tier gap in euros only past 5 points, the payload without nulls
+- `PyramidSection.test.tsx` — what each card says once, what the score's info icon adds and when, the
+  one alert kept, a tier gap in euros only past 5 points, the payload without nulls
 - `AnalysisPage.test.tsx`, `AllocationTargetsModal.test.tsx`, `e2e/analysis.spec.ts`
 
 ## Links

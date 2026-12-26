@@ -590,10 +590,11 @@
       "rangeLine": "{{low}} to {{high}} depending on the markets",
       "perMonth": "a month",
       "contributedTotal": "{{amount}} in total after {{years}} years",
+      "scopeHelp": "This amount only counts your safety net, your stocks and ETFs and your crypto: it is not your net worth.",
       "rateHelp": "Reference return: {{rate}} a year.",
       "rangeHelp": "Depending on the markets: {{low}} to {{high}} a year.",
       "alreadyInvested": "{{amount}} already invested",
-      "baseHelp": "The monthly amount adds up all your plans. What is already invested and the total only count your safety net, your stocks and ETFs and your crypto: not property (property funds included), loans or alternative assets."
+      "baseHelp": "The monthly amount adds up the plans running now. What is already invested and the total only count your safety net, your stocks and ETFs and your crypto: not property (property funds included), loans or alternative assets. The total also counts your plans to come."
     },
     "classification": {
       "title": "Classify this security",

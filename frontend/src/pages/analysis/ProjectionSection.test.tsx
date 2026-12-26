@@ -119,10 +119,30 @@ describe('ProjectionSection', () => {
     expect(fact('contributed')).not.toBeNull()
   })
 
+  it('writes neither a starting point nor a total for a few cents', () => {
+    useProjection.mockReturnValue({
+      data: projection({ baseValueEur: 0.3, monthlyInflowEur: 0, scenarios: [scenario('REFERENCE', 6.4, 1, 0.6)] }),
+    })
+    renderProjection()
+
+    expect(fact('base')).toBeNull()
+    expect(fact('contributed')).toBeNull()
+  })
+
+  it('names the horizon of the amounts on screen, not the one still loading', () => {
+    // The previous answer stays up meanwhile: under "in 30 years" its amounts would be false.
+    renderProjection()
+    fireEvent.click(screen.getByRole('radio', { name: 'analysis.projection.years:30' }))
+
+    expect(useProjection).toHaveBeenLastCalledWith(30)
+    expect(screen.getByRole('heading', { name: 'analysis.projection.resultTitle:20' })).toBeInTheDocument()
+    expect(fact('contributed')).toHaveTextContent(/,20$/)
+  })
+
   it('keeps the rates and the method behind the info icon, each said once', () => {
     renderProjection()
 
-    const help = /^analysis\.projection\.rateHelp:6\.4% analysis\.projection\.rangeHelp:4\.4%,8\.2% analysis\.projection\.howBody$/
+    const help = /^analysis\.projection\.scopeHelp analysis\.projection\.rateHelp:6\.4% analysis\.projection\.rangeHelp:4\.4%,8\.2% analysis\.projection\.howBody$/
     expect(behindInfoIcon(help)).not.toBeNull()
     expect(screen.queryByText(/^analysis\.projection\.scenarios\./)).not.toBeInTheDocument()
   })

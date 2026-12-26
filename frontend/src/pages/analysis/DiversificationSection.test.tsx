@@ -89,6 +89,12 @@ describe('DiversificationSection', () => {
     expect(fact('score-sectors')).not.toBeNull()
   })
 
+  it('has no card of lines to classify when every line is classified', () => {
+    render(<DiversificationSection data={data()} />)
+
+    expect(screen.queryByText('analysis.classification.listTitle')).not.toBeInTheDocument()
+  })
+
   /** `count` sectors of equal weight, named sector1, sector2… */
   const sectorsOf = (count: number) => ({
     ...data().sectors,

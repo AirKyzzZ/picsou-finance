@@ -149,6 +149,8 @@ function AreaSwatch({ color, wash }: { color: string; wash?: number }) {
 export function ProjectionSection() {
   const { t } = useTranslation()
   const money = useMoney()
+  // The horizon asked for. While it loads the previous answer stays up, so what is on screen is
+  // named after `data.years`.
   const [years, setYears] = useState<number>(20)
   const [view, setView] = useState<'wealth' | 'allocation'>('wealth')
   const [customRateRaw, setCustomRateRaw] = useState('')
@@ -283,6 +285,7 @@ export function ProjectionSection() {
 
   // The assumptions behind the amount: always there, never in the way.
   const resultHelp = [
+    t('analysis.projection.scopeHelp'),
     reference && t('analysis.projection.rateHelp', { rate: rate(reference.annualPercent) }),
     rates.length > 1 &&
       t('analysis.projection.rangeHelp', { low: rate(Math.min(...rates)), high: rate(Math.max(...rates)) }),
@@ -324,7 +327,7 @@ export function ProjectionSection() {
       <div className="grid items-start gap-4 lg:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-4">
           <Card padding={5}>
-            <CardHeader title={t('analysis.projection.resultTitle', { years })} help={resultHelp} />
+            <CardHeader title={t('analysis.projection.resultTitle', { years: data.years })} help={resultHelp} />
             {last && (
               <div className="flex flex-col gap-3">
                 <Text type="display-3" weight="semibold" hasTabularNumbers data-fact="result">
@@ -340,9 +343,9 @@ export function ProjectionSection() {
           </Card>
 
           <Card padding={5}>
-            {/* The month counts every plan. The other two amounts leave out property, loans and
-                alternatives, so they match neither the month nor the net worth of the dashboard:
-                the icon says so. */}
+            {/* The month counts every plan running now, a property fund included. The other two
+                amounts leave out property, loans and alternatives, and the total adds the plans to
+                come: neither follows from the month, so the icon says why. */}
             <CardHeader title={t('analysis.projection.contributed')} help={t('analysis.projection.baseHelp')} />
             <div className="flex flex-col gap-3">
               <div className="flex items-baseline gap-1.5" data-fact="monthly">
@@ -361,7 +364,7 @@ export function ProjectionSection() {
                   {/* With nothing ever paid in, the total would only repeat the starting point. */}
                   {hasTotal && (
                     <Text type="supporting" color="secondary" hasTabularNumbers data-fact="contributed">
-                      {t('analysis.projection.contributedTotal', { amount: whole(last.contributed), years })}
+                      {t('analysis.projection.contributedTotal', { amount: whole(last.contributed), years: data.years })}
                     </Text>
                   )}
                 </div>
@@ -484,7 +487,7 @@ export function ProjectionSection() {
                     {customRate != null && customFinal != null && last ? (
                       <Text color="secondary" className="sm:pb-1.5">
                         {t('analysis.projection.customRateResult', {
-                          years,
+                          years: data.years,
                           amount: approx(customFinal),
                           gains: approx(Math.max(0, customFinal - last.contributed)),
                         })}

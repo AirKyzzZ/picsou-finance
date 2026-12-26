@@ -590,10 +590,11 @@
       "rangeLine": "De {{low}} à {{high}} selon les marchés",
       "perMonth": "par mois",
       "contributedTotal": "{{amount}} au total dans {{years}} ans",
+      "scopeHelp": "Ce montant ne compte que votre matelas de sécurité, vos actions et ETF et vos cryptos : ce n'est pas votre patrimoine.",
       "rateHelp": "Rendement de référence : {{rate}} par an.",
       "rangeHelp": "Selon les marchés : de {{low}} à {{high}} par an.",
       "alreadyInvested": "{{amount}} déjà placés",
-      "baseHelp": "Le montant par mois réunit tous vos plans. Ce qui est déjà placé et le total ne comptent que votre matelas de sécurité, vos actions et ETF et vos cryptos : ni l'immobilier (SCPI comprises), ni les prêts, ni les actifs alternatifs."
+      "baseHelp": "Le montant par mois réunit vos plans en cours. Ce qui est déjà placé et le total ne comptent que votre matelas de sécurité, vos actions et ETF et vos cryptos : ni l'immobilier (SCPI comprises), ni les prêts, ni les actifs alternatifs. Le total compte aussi vos plans à venir."
     },
     "classification": {
       "title": "Classer ce titre",

@@ -1,8 +1,8 @@
 /**
  * Solid, theme-stable colours for a breakdown's proportional bars and stacked bands.
  *
- * Shared so every breakdown uses the same visual language: two palettes would read as two unrelated
- * charts of the same thing.
+ * Shared by the charts that tell slices apart by colour (a holding's sectors, the projection's
+ * allocation): two palettes would read as two unrelated charts of the same thing.
  *
  * CSS values rather than Tailwind classes, because Recharts paints through `fill` and the
  * bars through `backgroundColor`; a class name is useless to both. The values are indirections

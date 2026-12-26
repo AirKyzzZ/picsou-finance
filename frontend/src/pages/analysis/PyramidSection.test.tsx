@@ -155,6 +155,8 @@ describe('PyramidSection', () => {
     )
 
     expect(screen.getByText('analysis.score.notRated')).toBeInTheDocument()
+    // No score, so nothing to say about what it rests on.
+    expect(screen.queryByText(/NotCounted/)).not.toBeInTheDocument()
     expect(document.querySelector('[data-fact="score"]')).toBeNull()
     expect(screen.queryByText(/NaN|undefined/)).not.toBeInTheDocument()
   })

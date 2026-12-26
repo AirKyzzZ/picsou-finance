@@ -119,6 +119,14 @@ describe('SimulationSection', () => {
     expect(Number(kept.getAttribute('aria-valuenow'))).toBeCloseTo(82.14, 1)
   })
 
+  it('draws no share of a net worth already below zero', () => {
+    netWorth.value = -5000
+    render(<SimulationSection pyramid={pyramid} />)
+
+    expect(fact('after')).toHaveTextContent(/25,000/)
+    expect(screen.queryByRole('progressbar', { name: 'analysis.simulation.keptBar' })).not.toBeInTheDocument()
+  })
+
   it('draws every row on one scale, and gives no amount away in privacy mode', () => {
     useAppStore.setState({ hideAmounts: true })
     render(<SimulationSection pyramid={pyramid} />)

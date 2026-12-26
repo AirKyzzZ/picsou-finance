@@ -580,10 +580,11 @@
       "rangeLine": "{{low}} bis {{high}} je nach Marktlage",
       "perMonth": "pro Monat",
       "contributedTotal": "{{amount}} insgesamt nach {{years}} Jahren",
+      "scopeHelp": "Dieser Betrag zählt nur deinen Notgroschen, deine Aktien und ETFs und deine Kryptowährungen: Er ist nicht dein Vermögen.",
       "rateHelp": "Referenzrendite: {{rate}} pro Jahr.",
       "rangeHelp": "Je nach Marktlage: {{low}} bis {{high}} pro Jahr.",
       "alreadyInvested": "{{amount}} schon angelegt",
-      "baseHelp": "Der monatliche Betrag umfasst alle deine Pläne. Das schon Angelegte und die Gesamtsumme zählen nur deinen Notgroschen, deine Aktien und ETFs und deine Kryptowährungen: weder Immobilien (auch keine Immobilienfonds) noch Kredite oder alternative Anlagen."
+      "baseHelp": "Der monatliche Betrag umfasst deine laufenden Pläne. Das schon Angelegte und die Gesamtsumme zählen nur deinen Notgroschen, deine Aktien und ETFs und deine Kryptowährungen: weder Immobilien (auch keine Immobilienfonds) noch Kredite oder alternative Anlagen. Die Gesamtsumme zählt auch deine künftigen Pläne."
     },
     "classification": {
       "title": "Wertpapier einordnen",
